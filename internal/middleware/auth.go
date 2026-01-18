@@ -5,13 +5,16 @@ import (
 	"errors"
 	"net/http"
 	"strings"
-	"vedy/internal/service"
-	"vedy/internal/utils"
+	"vedy/internal/shared/utils"
 
 	"github.com/google/uuid"
 )
 
-func AuthMiddleware(authService *service.AuthService) func(http.Handler) http.Handler {
+type authService interface {
+	ValidateAccessToken(tokenString string) (uuid.UUID, error)
+}
+
+func AuthMiddleware(authService authService) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			authHeader := r.Header.Get("Authorization")

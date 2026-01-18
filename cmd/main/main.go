@@ -6,10 +6,12 @@ import (
 	"log"
 	"net/http"
 	"vedy/config"
-	"vedy/internal/handler"
+	"vedy/internal/domain/auth"
+	"vedy/internal/domain/course"
+	"vedy/internal/domain/image"
+	"vedy/internal/domain/user"
+	"vedy/internal/infrastructure/postgres"
 	"vedy/internal/middleware"
-	"vedy/internal/repository/postgres"
-	"vedy/internal/service"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -37,22 +39,22 @@ func main() {
 	log.Println("Router launched")
 
 	userRepository := postgres.NewUserRepository(db)
-	userService := service.NewUserService(userRepository)
-	userHandler := handler.NewUserHandler(userService)
+	userService := user.NewUserService(userRepository)
+	userHandler := user.NewUserHandler(userService)
 
 	tokenRepository := postgres.NewTokenRepository(db)
 
 	authRepository := postgres.NewAuthRepository(db)
-	authService := service.NewAuthService(authRepository, tokenRepository, *config)
-	authHandler := handler.NewAuthHandler(authService)
+	authService := auth.NewAuthService(authRepository, tokenRepository, *config)
+	authHandler := auth.NewAuthHandler(*authService)
 
 	imageRepository := postgres.NewImageRepository(db)
-	imageService := service.NewImageService(imageRepository)
-	imageHandler := handler.NewImageHandler(imageService, "C:\\programming\\vedy\\uploads", "/uploads")
+	imageService := image.NewImageService(imageRepository)
+	imageHandler := image.NewImageHandler(*imageService, "C:\\programming\\vedy\\uploads", "/uploads")
 
 	courseRepository := postgres.NewCourseRepository(db)
-	courseService := service.NewCourseService(courseRepository)
-	courseHandler := handler.NewCourseHandler(courseService)
+	courseService := course.NewCourseService(courseRepository)
+	courseHandler := course.NewCourseHandler(*courseService)
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Post("/register", userHandler.Register())
